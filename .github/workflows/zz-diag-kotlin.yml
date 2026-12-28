@@ -1,7 +1,8 @@
 # Temporary diagnostic: surfaces the Kotlin build errors as annotations (job logs are not downloadable here).
 name: diag kotlin
 on:
-  workflow_dispatch:
+  push:
+    branches: [arena/34302526-alphatab]
 permissions:
   contents: read
   checks: write
