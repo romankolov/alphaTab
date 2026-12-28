@@ -1,0 +1,81 @@
+---
+title: "Compose Multiplatform on the desktop"
+description: "Show and play scores in Compose Multiplatform windows on Windows, Linux and macOS with rememberAlphaTabComposeState and AlphaTab."
+sidebar_custom_props:
+  feature_chapter: hosting
+  feature_order: 6
+  feature_platforms: [desktop]
+keywords:
+  - alphaTab
+  - Compose Multiplatform
+  - Compose Desktop
+  - Kotlin
+  - JVM
+  - rememberAlphaTabComposeState
+---
+
+You have a Compose Multiplatform desktop app for Windows, Linux or macOS and want to show and play scores in its windows. The `AlphaTab` composable shows the score, the cursors and the selection, and plays it through the audio output of the computer. The control mirrors the [Jetpack Compose control on Android](/docs/features/extend/compose-android); the differences are listed at the end of this page.
+
+## Install
+
+```kotlin
+dependencies {
+    implementation("net.alphatab:alphaTab-compose-desktop:{{alphaTabVersion}}")
+}
+```
+
+The app applies the Kotlin Compose compiler plugin and the Compose Multiplatform Gradle plugin, like any Compose Desktop app. It runs on JDK 17 or newer. The package brings in `net.alphatab:alphaTab` and the native rendering library of each desktop platform, and bundles the Bravura music font and the default SoundFont.
+
+## Show a score
+
+```kotlin
+import alphaTab.AlphaTabSource
+import alphaTab.compose.AlphaTab
+import alphaTab.compose.rememberAlphaTabComposeState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+
+fun main() = application {
+    Window(onCloseRequest = ::exitApplication, title = "Score") {
+        val state = rememberAlphaTabComposeState()
+        AlphaTab(
+            state = state,
+            modifier = Modifier.fillMaxSize(),
+            source = AlphaTabSource.url("file:///home/me/scores/song.gp"),
+        )
+    }
+}
+```
+
+A source can be a file path or a `file:` URL, an `http:` or `https:` URL, a resource of the app (`AlphaTabSource.asset("samples/song.gp")`, read from the classpath), bytes, an input stream (`AlphaTabSource.open { ... }`), or alphaTex (`AlphaTabSource.tex(...)`). A source is read and parsed off the UI thread. Pass another `source` to show another score, and another `trackSelection` to show other tracks, as on Android.
+
+## Play a score
+
+`AlphaTabComposeState` exposes the player as flows and functions:
+
+```kotlin
+val playerState by state.playerState.collectAsState()
+
+Button(onClick = state::playPause) {
+    Text(if (playerState == PlayerState.Playing) "Pause" else "Play")
+}
+Button(onClick = state::stop) { Text("Stop") }
+```
+
+Playback uses the default output device of the operating system. To choose another device, call `enumerateOutputDevices()` and then `setOutputDevice(device)` on the player, `state.api.player`.
+
+## Lifetime
+
+`rememberAlphaTabComposeState()` creates the engine once per composition and destroys it when the composition leaves, for example when the window closes. Desktop apps have no view model, so the score, the scroll position and the playback position are kept in memory only; they are not restored after the app restarts.
+
+To keep an engine yourself, create the `AlphaTabApi` with its constructor, wrap it in `AlphaTabComposeState(api)` and call `api.destroy()` when the app no longer needs it.
+
+## Differences from Android
+
+- **Focus instead of lifecycle:** `AlphaTab` pauses playback when the window loses the focus (`pauseOnBackground`, on by default). Moving the window to another screen does not pause.
+- **No backing tracks:** the `AlphaTabApi` has no backing track player, which on Android plays through a media player. The synthesizer and the external media modes work as on Android.
+- **Audio output:** playback opens the default output of the operating system through `javax.sound.sampled`, with 16-bit stereo PCM at 44.1 kHz.
+- **Rendering:** the score is rendered with the Skia render engine, as on Android, through the native alphaSkia library of the running operating system.
