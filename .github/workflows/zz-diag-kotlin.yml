@@ -48,7 +48,7 @@ jobs:
         run: |
           cd packages/kotlin
           node scripts/gradlew.mjs :compose-desktop:printFriendPaths > /tmp/friend.log 2>&1 || true
-          grep -n -E "FRIEND|rror|wrong|Exception|BUILD" /tmp/friend.log | cut -c1-400 | head -20 | while IFS= read -r l; do echo "::warning::FR $l"; done
+          sed -n '1,30p' /tmp/friend.log | cut -c1-400 | while IFS= read -r l; do echo "::warning::FR $l"; done
       - name: report
         if: always()
         run: |
