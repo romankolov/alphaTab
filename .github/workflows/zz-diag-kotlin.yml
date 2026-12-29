@@ -34,4 +34,5 @@ jobs:
           grep -E "compose-desktop:test|sample-desktop:compile|BUILD|What went wrong" -A1 /tmp/cd.log | tail -12 | cut -c1-200 | while IFS= read -r l; do echo "::warning::TL $l"; done
           for x in packages/kotlin/src/compose-desktop/build/test-results/test/*.xml; do [ -f "$x" ] || continue; grep -o '<testsuite [^>]*' "$x" | cut -c1-200 | while IFS= read -r l; do echo "::warning::T $l"; done; done
           grep -h -A3 "<failure" packages/kotlin/src/compose-desktop/build/test-results/test/*.xml 2>/dev/null | cut -c1-300 | head -30 | while IFS= read -r l; do echo "::warning::F $l"; done
+          for x in packages/kotlin/src/compose-desktop/build/test-results/test/*.xml; do [ -f "$x" ] && grep -o '<testsuite [^>]*' "$x" | cut -c1-160 | while IFS= read -r l; do echo "::warning::SUITE $l"; done; done
           grep -E "What went wrong" -A3 /tmp/cd.log | cut -c1-250 | head -12 | while IFS= read -r l; do echo "::warning::W $l"; done
