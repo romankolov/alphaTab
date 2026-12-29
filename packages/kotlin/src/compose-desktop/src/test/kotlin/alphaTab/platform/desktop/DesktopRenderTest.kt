@@ -20,7 +20,10 @@ class DesktopRenderTest {
     @Test
     fun aScoreIsRenderedToPartials() {
         DesktopEnvironment.initialize()
-        val api = AlphaTabApi(ControlDefaults.createSettings())
+        // without a window every result is shown: the headless host reports no viewport to load the visible ones
+        val settings = ControlDefaults.createSettings()
+        settings.core.enableLazyLoading = false
+        val api = AlphaTabApi(settings)
         val scroller = AlphaTabScroller().apply {
             setViewport(800, 600)
             setContentSize(800, 600)
@@ -31,7 +34,7 @@ class DesktopRenderTest {
             api.sources.apply(AlphaTabSource.tex(score), TrackSelection.first)
 
             val deadline = System.currentTimeMillis() + 120_000
-            while (api.surface.renderSurface.count == 0.0 && System.currentTimeMillis() < deadline) {
+            while (api.surface.renderSurface.imageAt(0.0) == null && System.currentTimeMillis() < deadline) {
                 Thread.sleep(50)
             }
             val model = api.surface.renderSurface
