@@ -31,11 +31,11 @@ class DesktopRenderTest {
             api.sources.apply(AlphaTabSource.tex(score), TrackSelection.first)
 
             val deadline = System.currentTimeMillis() + 120_000
-            while (api.surface.renderSurface.count == 0 && System.currentTimeMillis() < deadline) {
+            while (api.surface.renderSurface.count == 0.0 && System.currentTimeMillis() < deadline) {
                 Thread.sleep(50)
             }
             val model = api.surface.renderSurface
-            assertTrue("no partials were laid out", model.count > 0)
+            assertTrue("no partials were laid out", model.count > 0.0)
             assertNotNull("the first partial has no image", model.imageAt(0))
         } finally {
             connection.disconnect()
