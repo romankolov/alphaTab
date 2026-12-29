@@ -36,7 +36,7 @@ class DesktopRenderTest {
             }
             val model = api.surface.renderSurface
             assertTrue("no partials were laid out", model.count > 0.0)
-            assertNotNull("the first partial has no image", model.imageAt(0))
+            assertNotNull("the first partial has no image", model.imageAt(0.0))
         } finally {
             connection.disconnect()
             api.destroy()
