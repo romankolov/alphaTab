@@ -45,9 +45,8 @@ val core = project(":core")
 tasks.withType<KotlinCompile>().configureEach {
     friendPaths.from(core.tasks.named("jar"))
     // the compile classpath of a JVM project holds the class folder of the core, not its jar
-    friendPaths.from(core.layout.buildDirectory.dir("classes/kotlin/main")) {
-        builtBy(core.tasks.named("compileKotlin"))
-    }
+    friendPaths.from(core.layout.buildDirectory.dir("classes/kotlin/main"))
+    friendPaths.builtBy(core.tasks.named("compileKotlin"))
 }
 
 // Bravura (the music font) and the default SoundFont are read from the classpath, like the Android assets.
