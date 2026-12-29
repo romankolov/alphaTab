@@ -21,12 +21,21 @@ jobs:
       - name: build
         id: build
         continue-on-error: true
-        run: npm run build-test-kotlin > /tmp/gradle.log 2>&1
+        run: |
+          (while sleep 20; do echo "MEM $(date +%T) $(free -m | sed -n 2p)" >> /tmp/mem.log; done) &
+          set +e
+          npm run build-test-kotlin > /tmp/gradle.log 2>&1
+          rc=$?
+          echo "RC=$rc" >> /tmp/gradle.log
+          echo "RC=$rc"
+          exit $rc
       - name: surface errors
         if: steps.build.outcome == 'failure'
         run: |
           wc -l /tmp/gradle.log
           grep -n -i -E "fail|exception|wrong|unresolved|could not|tests completed|^e: |^w: " /tmp/gradle.log | cut -c1-400 | head -80 | while IFS= read -r line; do echo "::error::$line"; done
           echo "--- ends ---"
+          tail -4 /tmp/mem.log | while IFS= read -r l; do echo "::warning::$l"; done
+          sort -k3 -n /tmp/mem.log | tail -1 | while IFS= read -r l; do echo "::warning::PEAK $l"; done
           tail -45 /tmp/gradle.log | cut -c1-300 | while IFS= read -r line; do echo "::warning::TAIL $line"; done
           grep -n -i -E "BUILD|Task .*FAILED|> Task" /tmp/gradle.log | tail -20 | cut -c1-300 | while IFS= read -r line; do echo "::error::$line"; done
