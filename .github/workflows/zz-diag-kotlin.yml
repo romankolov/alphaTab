@@ -1,0 +1,42 @@
+# TEMPORARY diagnostic workflow: runs the Kotlin build and posts the failure lines as a commit comment.
+# Remove before merging.
+name: Diag Kotlin
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+        with:
+          workspaces: -w packages/alphatab -w packages/transpiler -w packages/tooling -w packages/kotlin
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build and test Kotlin
+        id: build
+        run: |
+          set +e
+          npm run build-test-kotlin > /tmp/kbuild.log 2>&1
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Post failure lines
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "rc=${{ steps.build.outputs.rc }}"
+            grep -nE "^e: |^w: .*(error)|FAILED|What went wrong|Could not|Execution failed|> Task|error:|Exception|BUILD " /tmp/kbuild.log | head -150
+            echo "----- tail -----"
+            tail -n 120 /tmp/kbuild.log
+          } > /tmp/diag.txt
+          head -c 60000 /tmp/diag.txt > /tmp/diag-cut.txt
+          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -f body="$(printf 'Diagnostic output:\n```\n%s\n```' "$(cat /tmp/diag-cut.txt)")"
