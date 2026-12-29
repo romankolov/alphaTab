@@ -1,9 +1,12 @@
 package alphaTab.platform.desktop
 
 import alphaTab.platform.skia.AlphaSkiaImage
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Surface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -34,9 +37,11 @@ class DesktopRenderImagesTest {
         val surface = Surface.makeRasterN32Premul(4, 4)
         try {
             DesktopRenderImages.draw(surface.canvas, rendered, 1f, 1f, 2f, 2f, 1f, false)
-            val pixmap = surface.peekPixels()!!
-            assertEquals(0, (pixmap.getColor(0, 0) ushr 24) and 0xFF)
-            assertEquals(255, (pixmap.getColor(1, 1) ushr 24) and 0xFF)
+            val bitmap = Bitmap()
+            bitmap.allocPixels(ImageInfo.makeN32Premul(4, 4))
+            assertTrue(surface.readPixels(bitmap, 0, 0))
+            assertEquals(0, (bitmap.getColor(0, 0) ushr 24) and 0xFF)
+            assertEquals(255, (bitmap.getColor(1, 1) ushr 24) and 0xFF)
         } finally {
             surface.close()
             DesktopRenderImages.release(rendered)
