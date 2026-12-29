@@ -77,7 +77,7 @@ Use `state.updateSettings { display.scale = 1.2 }` to change settings; the engin
 - **Window focus instead of the lifecycle.** The `pauseOnFocusLoss` parameter of `AlphaTab` (default `true`) pauses playback when the window loses the focus. A window that is resized keeps playing.
 - **Lifetime.** The engine is destroyed when the composable leaves the composition, typically when the window closes. There is no view model, and the view state is not restored after a process death.
 - **Audio output.** Playback goes to the default output of the system through `javax.sound.sampled`. Routing to another output device is not available yet.
-- **Backing tracks.** Backing-track playback is not available on desktop yet. The external media mode works.
+- **Backing tracks.** Backing-track playback is not available on desktop yet.
 - **Resources.** `AlphaTabSource.asset(path)` reads a resource of the classpath. A string without a scheme is a path of the file system, not an asset.
 - **Audio focus.** Desktop platforms have no audio focus, so there is no `handleAudioFocus` setting.
 
