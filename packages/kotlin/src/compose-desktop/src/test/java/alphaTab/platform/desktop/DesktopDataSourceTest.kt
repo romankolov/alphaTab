@@ -1,6 +1,7 @@
 package alphaTab.platform.desktop
 
 import alphaTab.AlphaTabSource
+import alphaTab.core.ecmaScript.Uint8Array
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -15,7 +16,7 @@ class DesktopDataSourceTest {
     fun bytesAreReadAsTheyAre() {
         val data = byteArrayOf(1, 2, 3)
         val read = DesktopDataSource.reader(data)!!
-        assertArrayEquals(data, read().asByteArray())
+        assertArrayEquals(data, read().toBytes())
     }
 
     @Test
@@ -30,8 +31,8 @@ class DesktopDataSourceTest {
         try {
             file.writeBytes(byteArrayOf(9, 8))
             assertTrue(DesktopDataSource.isDeferred(file.path))
-            assertArrayEquals(byteArrayOf(9, 8), DesktopDataSource.reader(file.path)!!().asByteArray())
-            assertArrayEquals(byteArrayOf(9, 8), DesktopDataSource.reader(file)!!().asByteArray())
+            assertArrayEquals(byteArrayOf(9, 8), DesktopDataSource.reader(file.path)!!().toBytes())
+            assertArrayEquals(byteArrayOf(9, 8), DesktopDataSource.reader(file)!!().toBytes())
         } finally {
             file.delete()
         }
@@ -54,4 +55,7 @@ class DesktopDataSourceTest {
         assertNotNull(DesktopEnvironment::class.java.getResourceAsStream(DesktopEnvironment.BRAVURA_RESOURCE))
         assertNotNull(DesktopPlatformFacade::class.java.getResourceAsStream("/alphaTab/default.sf3"))
     }
+
+    /** The bytes of a read, element by element: [Uint8Array] has no conversion to a [ByteArray]. */
+    private fun Uint8Array.toBytes(): ByteArray = map { it.toByte() }.toByteArray()
 }
