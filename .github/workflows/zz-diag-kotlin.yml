@@ -30,6 +30,7 @@ jobs:
       - name: report
         if: always()
         run: |
+          set +e
           grep -E "RC_CD" /tmp/cd.log; grep -E "^e: |^w: " /tmp/cd.log | cut -c1-200 | head -20 | while IFS= read -r l; do echo "::warning::E $l"; done
           for x in packages/kotlin/src/compose-desktop/build/test-results/test/*.xml; do [ -f "$x" ] || continue; grep -o '<testsuite [^>]*' "$x" | cut -c1-200 | while IFS= read -r l; do echo "::warning::T $l"; done; done
           grep -h -A3 "<failure" packages/kotlin/src/compose-desktop/build/test-results/test/*.xml 2>/dev/null | cut -c1-300 | head -30 | while IFS= read -r l; do echo "::warning::F $l"; done
