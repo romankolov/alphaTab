@@ -18,24 +18,30 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-      - name: build
-        id: build
+      - name: generate
+        run: npm run generate-typescript && npm run transpile -w packages/kotlin
+      - name: core check
+        id: core
         continue-on-error: true
         run: |
-          (while sleep 20; do echo "MEM $(date +%T) $(free -m | sed -n 2p)" >> /tmp/mem.log; done) &
+          cd packages/kotlin
           set +e
-          npm run build-test-kotlin > /tmp/gradle.log 2>&1
-          rc=$?
-          echo "RC=$rc" >> /tmp/gradle.log
-          echo "RC=$rc"
-          exit $rc
-      - name: surface errors
-        if: steps.build.outcome == 'failure'
+          node scripts/gradlew.mjs assemble :core:check --continue --info > /tmp/core.log 2>&1
+          rc=$?; echo "RC_CORE=$rc" >> /tmp/core.log; echo "RC_CORE=$rc"; exit $rc
+      - name: compose-desktop check
+        id: cd
+        continue-on-error: true
         run: |
-          wc -l /tmp/gradle.log
-          grep -n -i -E "fail|exception|wrong|unresolved|could not|tests completed|^e: |^w: " /tmp/gradle.log | cut -c1-400 | head -80 | while IFS= read -r line; do echo "::error::$line"; done
-          echo "--- ends ---"
-          tail -4 /tmp/mem.log | while IFS= read -r l; do echo "::warning::$l"; done
-          sort -k3 -n /tmp/mem.log | tail -1 | while IFS= read -r l; do echo "::warning::PEAK $l"; done
-          tail -45 /tmp/gradle.log | cut -c1-300 | while IFS= read -r line; do echo "::warning::TAIL $line"; done
-          grep -n -i -E "BUILD|Task .*FAILED|> Task" /tmp/gradle.log | tail -20 | cut -c1-300 | while IFS= read -r line; do echo "::error::$line"; done
+          cd packages/kotlin
+          set +e
+          node scripts/gradlew.mjs :compose-desktop:check --info > /tmp/cd.log 2>&1
+          rc=$?; echo "RC_CD=$rc" >> /tmp/cd.log; echo "RC_CD=$rc"; exit $rc
+      - name: report
+        if: always()
+        run: |
+          echo "core outcome=${{ steps.core.outcome }} cd outcome=${{ steps.cd.outcome }}"
+          for f in /tmp/core.log /tmp/cd.log; do
+            echo "::warning::== $f ($(wc -l < $f 2>/dev/null) lines)"
+            grep -n -i -E "^e: |What went wrong|FAILED|RC_|Could not|Execution failed" $f 2>/dev/null | cut -c1-300 | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+            tail -5 $f 2>/dev/null | cut -c1-300 | while IFS= read -r l; do echo "::warning::TAIL $l"; done
+          done
