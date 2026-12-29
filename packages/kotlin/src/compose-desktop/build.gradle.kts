@@ -49,6 +49,35 @@ tasks.withType<KotlinCompile>().configureEach {
     friendPaths.builtBy(core.tasks.named("compileKotlin"))
 }
 
+// The platform-neutral Compose sources of the Android control (scroller, colors, view state, saver) are
+// shared, not copied: they are copied into the build folder, which holds nothing else.
+val sharedMainSources = tasks.register<Copy>("copySharedComposeSources") {
+    from("../compose/src/main/java/alphaTab/compose") {
+        include("AlphaTabScroller.kt", "AlphaTabColors.kt", "AlphaTabViewState.kt", "AlphaTabSaver.kt")
+    }
+    into(layout.buildDirectory.dir("generated/sharedCompose/main/alphaTab/compose"))
+}
+
+val sharedTestSources = tasks.register<Copy>("copySharedComposeTests") {
+    from("../compose/src/test/java/alphaTab/compose") {
+        include("AlphaTabScrollerTest.kt", "AlphaTabColorsTest.kt")
+    }
+    into(layout.buildDirectory.dir("generated/sharedCompose/test/alphaTab/compose"))
+}
+
+sourceSets {
+    main {
+        kotlin.srcDir(sharedMainSources.map { it.destinationDir })
+    }
+    test {
+        kotlin.srcDir(sharedTestSources.map { it.destinationDir })
+    }
+}
+
+tasks.withType<KotlinCompile>().configureEach {
+    dependsOn(sharedMainSources, sharedTestSources)
+}
+
 // Bravura (the music font) and the default SoundFont are read from the classpath, like the Android assets.
 tasks.withType<ProcessResources>().configureEach {
     from("../../../alphatab/font/bravura") {
