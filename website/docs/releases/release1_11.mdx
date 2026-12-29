@@ -6,4 +6,8 @@ import { AlphaTab } from '@site/src/components/AlphaTab';
 
 ## 1.11.0
 
-There weren't any changes to alphaTab 1.11 until now. 
+### Compose Multiplatform control for desktop
+
+- New package `net.alphatab:alphaTab-compose-desktop`: the `AlphaTab` composable and `rememberAlphaTabComposeState` for Compose Multiplatform desktop windows on Windows, Linux and macOS. It renders with the Skia engine, scrolls in two directions, seeks by tap, selects a playback range by long press and drag, and plays through `javax.sound.sampled`.
+- The desktop control mirrors the Jetpack Compose control; the differences (window focus instead of the lifecycle, no backing tracks yet, a classpath for assets) are listed in [Compose Multiplatform on Desktop](/docs/features/extend/compose-desktop).
+ 

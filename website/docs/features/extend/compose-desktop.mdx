@@ -1,0 +1,90 @@
+---
+title: "Compose Multiplatform on Desktop"
+description: "Show and play scores in a Compose Multiplatform desktop window with rememberAlphaTabComposeState and AlphaTab."
+sidebar_custom_props:
+  feature_chapter: hosting
+  feature_order: 6
+  feature_platforms: [kotlin]
+keywords:
+  - alphaTab
+  - Kotlin
+  - JVM
+  - Desktop
+  - Compose Multiplatform
+  - Compose Desktop
+  - rememberAlphaTabComposeState
+---
+
+You have a Compose Multiplatform desktop app for Windows, Linux or macOS and want to show and play scores in it. The `AlphaTab` composable shows the score, the cursors and the selection. `rememberAlphaTabComposeState()` holds the engine and the player for as long as the window shows the composable. It is the desktop counterpart of the [Jetpack Compose control on Android](/docs/features/extend/compose-android) and uses the same engine, settings and state.
+
+## Install
+
+```kotlin
+plugins {
+    kotlin("jvm")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.compose")
+}
+
+dependencies {
+    implementation("net.alphatab:alphaTab-compose-desktop:{{alphaTabVersion}}")
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+}
+```
+
+The app needs JVM 17 or newer, Kotlin 2.5 with the Compose compiler plugin and Compose Multiplatform 1.13. The control ships the native Skia library of each operating system (alphaSkia), the Bravura music font and the default SoundFont, so no other native dependency is needed.
+
+## Show a score
+
+```kotlin
+import alphaTab.AlphaTabSource
+import alphaTab.compose.AlphaTab
+import alphaTab.compose.rememberAlphaTabComposeState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
+@Composable
+fun ScoreScreen() {
+    val state = rememberAlphaTabComposeState()
+    AlphaTab(
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        source = AlphaTabSource.url("https://example.com/files/song.gp")
+    )
+}
+```
+
+`source` takes the same values as on Android: a URL (`http:`, `https:` or `file:`), a path of the file system, an asset (a resource of the classpath), bytes, an `InputStream` opener through `AlphaTabSource.open { … }`, or alphaTex through `AlphaTabSource.tex(…)`. A new source loads the score, a change of `trackSelection` only re-renders it, and an equal source passed again does nothing.
+
+## Playback and state
+
+`AlphaTabComposeState` offers the playback values as `StateFlow`s (`score`, `playerState`, `isReadyForPlayback`, `position`, `playbackRange`, `tracks`, `isRendering`, `error`) and the actions `play()`, `pause()`, `playPause()` and `stop()`. Everything else is on `state.api`, the full alphaTab API.
+
+```kotlin
+val playerState by state.playerState.collectAsState()
+val isReady by state.isReadyForPlayback.collectAsState()
+
+Button(enabled = isReady, onClick = { state.playPause() }) {
+    Text(if (playerState == PlayerState.Playing) "Pause" else "Play")
+}
+```
+
+Use `state.updateSettings { display.scale = 1.2 }` to change settings; the engine applies them and renders the score once.
+
+## Differences to Android
+
+- **Window focus instead of the lifecycle.** The `pauseOnFocusLoss` parameter of `AlphaTab` (default `true`) pauses playback when the window loses the focus. A window that is resized keeps playing.
+- **Lifetime.** The engine is destroyed when the composable leaves the composition, typically when the window closes. There is no view model, and the view state is not restored after a process death.
+- **Audio output.** Playback goes to the default output of the system through `javax.sound.sampled`. Routing to another output device is not available yet.
+- **Backing tracks.** Backing-track playback is not available on desktop yet. The external media mode works.
+- **Resources.** `AlphaTabSource.asset(path)` reads a resource of the classpath. A string without a scheme is a path of the file system, not an asset.
+- **Audio focus.** Desktop platforms have no audio focus, so there is no `handleAudioFocus` setting.
+
+Apart from these, the rendering, the playback cursors, seek by tap, playback range selection by long press and drag, the scrolling and the settings behave as on Android.
+
+## Where next
+
+- [Installation (Kotlin)](/docs/getting-started/installation-kotlin): the packages of the Kotlin target.
+- [Jetpack Compose on Android](/docs/features/extend/compose-android): the same control for Android.
+- [Custom SoundFonts](/docs/features/play-sync/custom-soundfonts): play with a SoundFont of your own.

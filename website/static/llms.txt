@@ -40,6 +40,7 @@ alphaTab is not a drop-in widget — it exposes an API you build your own score 
 ## Getting Started (Kotlin)
 
 - [Installation (Kotlin)](https://alphatab.net/docs/getting-started/installation-kotlin): Install alphaTab from Maven Central, then render music notation on any JVM or in an Android app.
+- [Compose Multiplatform on Desktop](https://alphatab.net/docs/features/extend/compose-desktop): The `AlphaTab` composable and `rememberAlphaTabComposeState` in Compose Multiplatform desktop windows, with playback through javax.sound.
 - [Configuration (Android)](https://alphatab.net/docs/getting-started/configuration-android): Configure alphaTab in a Kotlin Android project — access the API, pass settings, subscribe to events, and drive playback.
 
 ## Features

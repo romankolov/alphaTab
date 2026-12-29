@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.jetbrains.kotlin.compose) apply false
+    alias(libs.plugins.jetbrains.compose) apply false
     alias(libs.plugins.mavenPublish) apply false
     alias(libs.plugins.animalsniffer) apply false
 }
