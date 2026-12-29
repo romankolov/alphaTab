@@ -36,15 +36,23 @@ jobs:
           set +e
           node scripts/gradlew.mjs :compose-desktop:check --info > /tmp/cd.log 2>&1
           rc=$?; echo "RC_CD=$rc" >> /tmp/cd.log; echo "RC_CD=$rc"; exit $rc
+      - name: compose compile
+        id: comp
+        continue-on-error: true
+        run: |
+          cd packages/kotlin
+          set +e
+          node scripts/gradlew.mjs :compose:compileDebugKotlin :android:compileDebugKotlin --continue --info > /tmp/comp.log 2>&1
+          rc=$?; echo "RC_COMP=$rc" >> /tmp/comp.log; echo "RC_COMP=$rc"; exit 0
       - name: report
         if: always()
         run: |
           echo "core outcome=${{ steps.core.outcome }} cd outcome=${{ steps.cd.outcome }}"
-          for f in /tmp/core.log /tmp/cd.log; do
+          for f in /tmp/comp.log /tmp/cd.log; do
             grep -n -B3 -A12 "What went wrong" $f 2>/dev/null | cut -c1-260 | head -40 | while IFS= read -r l; do echo "::error::W $l"; done
             echo "::warning::== $f ($(wc -l < $f 2>/dev/null) lines)"
             grep -n -i -E "What went wrong|FAILED|RC_|Could not|Execution failed|Task :core" $f 2>/dev/null | cut -c1-300 | head -30 | while IFS= read -r l; do echo "::error::$l"; done
-            grep -E "Task :(compose|android|core):(compile|check|test|compileDebug)" $f 2>/dev/null | cut -c1-200 | head -20 | while IFS= read -r l; do echo "::warning::T $l"; done
+            grep -E "Task :(compose|android|core):(compile|check|test|compileDebug)|RC_" $f 2>/dev/null | cut -c1-200 | head -20 | while IFS= read -r l; do echo "::warning::T $l"; done
             grep -E "^e: " $f 2>/dev/null | sed 's#file:///home/runner/work/alphaTab/alphaTab/packages/kotlin/src/##' | cut -c1-260 | head -60 | while IFS= read -r l; do echo "::error::E $l"; done
             grep -i -E "friend|-Xfriend" $f 2>/dev/null | cut -c1-200 | head -5 | while IFS= read -r l; do echo "::warning::F $l"; done
             tail -5 $f 2>/dev/null | cut -c1-300 | while IFS= read -r l; do echo "::warning::TAIL $l"; done
