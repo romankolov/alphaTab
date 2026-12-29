@@ -34,7 +34,8 @@ class DesktopRenderTest {
             api.sources.apply(AlphaTabSource.tex(score), TrackSelection.first)
 
             val deadline = System.currentTimeMillis() + 120_000
-            while (api.surface.renderSurface.imageAt(0.0) == null && System.currentTimeMillis() < deadline) {
+            fun hasFirstImage() = api.surface.renderSurface.count > 0.0 && api.surface.renderSurface.imageAt(0.0) != null
+            while (!hasFirstImage() && System.currentTimeMillis() < deadline) {
                 Thread.sleep(50)
             }
             val model = api.surface.renderSurface
