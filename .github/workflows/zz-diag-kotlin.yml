@@ -31,7 +31,7 @@ jobs:
         if: always()
         run: |
           set +e
-          grep -E "RC_CD|BUILD|Task :compose-desktop:(test|check)|NO-SOURCE|UP-TO-DATE" /tmp/cd.log | cut -c1-200 | head -30 | while IFS= read -r l; do echo "::warning::R $l"; done; ls packages/kotlin/src/compose-desktop/build/ 2>&1 | while IFS= read -r l; do echo "::warning::D $l"; done; find packages/kotlin/src -path "*test-results*" -name "*.xml" 2>/dev/null | head -5 | while IFS= read -r l; do echo "::warning::X $l"; done; grep -E "^e: |^w: " /tmp/cd.log | cut -c1-200 | head -20 | while IFS= read -r l; do echo "::warning::E $l"; done
+          grep -E "RC_CD|BUILD|compose-desktop:(test|check)|sample-desktop:(compile|check|build)|FAILED|SKIPPED" /tmp/cd.log | cut -c1-200 | head -30 | while IFS= read -r l; do echo "::warning::R $l"; done; ls packages/kotlin/src/compose-desktop/build/ 2>&1 | while IFS= read -r l; do echo "::warning::D $l"; done; find packages/kotlin/src -path "*test-results*" -name "*.xml" 2>/dev/null | head -5 | while IFS= read -r l; do echo "::warning::X $l"; done; grep -E "^e: |^w: " /tmp/cd.log | cut -c1-200 | head -20 | while IFS= read -r l; do echo "::warning::E $l"; done
           for x in packages/kotlin/src/compose-desktop/build/test-results/test/*.xml; do [ -f "$x" ] || continue; grep -o '<testsuite [^>]*' "$x" | cut -c1-200 | while IFS= read -r l; do echo "::warning::T $l"; done; done
           grep -h -A3 "<failure" packages/kotlin/src/compose-desktop/build/test-results/test/*.xml 2>/dev/null | cut -c1-300 | head -30 | while IFS= read -r l; do echo "::warning::F $l"; done
           grep -E "What went wrong" -A3 /tmp/cd.log | cut -c1-250 | head -12 | while IFS= read -r l; do echo "::warning::W $l"; done
