@@ -34,7 +34,7 @@ jobs:
         run: |
           {
             echo "rc=${{ steps.build.outputs.rc }}"
-            grep -nE "^e: |^w: .*(error)|FAILED|What went wrong|Could not|Execution failed|> Task|error:|Exception|BUILD " /tmp/kbuild.log | head -150
+            grep -nE "friend|Friend|INVISIBLE|Xfriend|internal|compileDebugKotlin|compileReleaseKotlin|compileKotlin|compileTestKotlin|FROM-CACHE|UP-TO-DATE" /tmp/kbuild.log | grep -v "AlphaTab Warn" | head -300
             echo "----- tail -----"
             tail -n 120 /tmp/kbuild.log
           } > /tmp/diag.txt
