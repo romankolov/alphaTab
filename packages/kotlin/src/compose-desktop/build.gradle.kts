@@ -115,3 +115,12 @@ mavenPublishing {
         name = "alphaTab-compose-desktop"
     }
 }
+
+tasks.register("printFriendPaths") {
+    doLast {
+        tasks.named<KotlinCompile>("compileKotlin").get().let { t ->
+            println("FRIEND files=" + t.friendPaths.files.joinToString { it.absolutePath })
+            println("FRIEND args=" + t.compilerOptions.freeCompilerArgs.get().joinToString())
+        }
+    }
+}

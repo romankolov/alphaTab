@@ -44,6 +44,11 @@ jobs:
           set +e
           node scripts/gradlew.mjs :compose:compileDebugKotlin :android:compileDebugKotlin --continue --info > /tmp/comp.log 2>&1
           rc=$?; echo "RC_COMP=$rc" >> /tmp/comp.log; echo "RC_COMP=$rc"; exit 0
+      - name: friend
+        run: |
+          cd packages/kotlin
+          node scripts/gradlew.mjs :compose-desktop:printFriendPaths > /tmp/friend.log 2>&1 || true
+          grep -E "FRIEND|rror" /tmp/friend.log | cut -c1-600 | while IFS= read -r l; do echo "::warning::$l"; done
       - name: report
         if: always()
         run: |
