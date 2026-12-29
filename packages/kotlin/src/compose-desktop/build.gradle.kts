@@ -3,6 +3,7 @@ import com.vanniktech.maven.publish.KotlinJvm
 import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.gradle.jvm.tasks.Jar
 import org.gradle.language.jvm.tasks.ProcessResources
 
 // The Compose Multiplatform control of alphaTab for desktop (Windows, Linux, macOS), the desktop
@@ -39,6 +40,15 @@ val core = project(":core")
 // The control attaches to internal members of the core, like the Android controls do.
 tasks.withType<KotlinCompile>().configureEach {
     friendPaths.from(core.tasks.named("jar"))
+}
+
+// The explicit friend path of the core jar: the desktop control reads internal members of the core.
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add(
+            core.tasks.named<Jar>("jar").map { "-Xfriend-paths=${it.archiveFile.get().asFile.absolutePath}" }
+        )
+    }
 }
 
 // The fonts ship with the control, under the same names as the assets of the Android controls:
